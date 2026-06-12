@@ -1,0 +1,1554 @@
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:#0f0f0f;
+color:white;
+display:flex;
+justify-content:center;
+align-items:center;
+min-height:100vh;
+}
+
+#app{
+width:95%;
+max-width:800px;
+background:#1c1c1c;
+padding:20px;
+border-radius:15px;
+text-align:center;
+box-shadow:0 0 20px black;
+}
+
+h1{font-size:22px}
+
+#level{font-size:20px;margin:10px 0}
+
+#question{font-size:18px;margin:15px 0}
+
+input{
+width:100%;
+padding:15px;
+font-size:18px;
+border:none;
+border-radius:10px;
+text-align:center;
+}
+
+button{
+margin-top:10px;
+padding:12px;
+width:100%;
+border:none;
+border-radius:10px;
+font-size:18px;
+background:#4caf50;
+color:white;
+}
+
+#msg{margin-top:10px;color:gold}
+
+#win{
+display:none;
+font-size:40px;
+color:gold;
+margin-top:20px;
+}
+</style>
+
+<div id="app">
+<h1>🧩 1000 LEVEL PUZZLE GAME</h1>
+
+<div id="level"></div>
+<div id="question"></div>
+
+<input id="answer" placeholder="Réponse...">
+<button onclick="check()">VALIDER</button>
+
+<div id="msg"></div>
+<div id="win">👑 WINNER 👑</div>
+</div>
+
+<script>
+
+let level = parseInt(localStorage.getItem("lvl") || "1");
+
+let state = {
+current: level
+};
+
+function save(){
+localStorage.setItem("lvl", state.current);
+}
+
+function getType(l){
+return l % 6;
+}
+
+function shuffle(w){
+return w.split("").sort(()=>Math.random()-0.5).join("");
+}
+
+function generate(l){
+
+let t = getType(l);
+
+if(t===0){
+let a = l+2;
+let b = l%10;
+return {q:`${a} + ${b} = ?`,a:String(a+b)};
+}
+
+if(t===1){
+let words=["CHAT","MAISON","SOLEIL","LUNE","FEU","EAU"];
+let w=words[l%words.length];
+return {q:"Décode : "+shuffle(w),a:w};
+}
+
+if(t===2){
+let n=l+3;
+return {q:`Suite: ${n}, ${n+2}, ${n+4}, ?`,a:String(n+6)};
+}
+
+if(t===3){
+return {q:"Je tourne mais je ne bouge pas. ?",a:"HORLOGE"};
+}
+
+if(t===4){
+return {q:"Combien font 10 x 2 ?",a:"20"};
+}
+
+return {q:"Mot : inverse 'NET' ?",a:"TEN"};
+}
+
+function load(){
+if(state.current>=1000){
+document.getElementById("question").style.display="none";
+document.getElementById("answer").style.display="none";
+document.getElementById("win").style.display="block";
+document.getElementById("level").innerText="FIN DU JEU";
+return;
+}
+
+let g=generate(state.current);
+
+document.getElementById("level").innerText="NIVEAU "+state.current;
+document.getElementById("question").innerText=g.q;
+
+window.currentAnswer=g.a;
+}
+
+function check(){
+
+let val=document.getElementById("answer").value.trim().toUpperCase();
+
+if(val===window.currentAnswer.toUpperCase()){
+
+state.current++;
+save();
+
+if(state.current%100===0){
+document.getElementById("msg").innerText=
+(state.current/100)+"ème centaine accomplie 🎉";
+}else{
+document.getElementById("msg").innerText="";
+}
+
+document.getElementById("answer").value="";
+load();
+
+}else{
+alert("FAUX !");
+}
+
+}
+
+load();
+</script>
+<script>
+
+// Ajout de nouveaux types de niveaux avancés
+
+function generate(l){
+
+let t = l % 9;
+
+/* =========================
+   CALCULS AVANCÉS
+========================= */
+if(t===0){
+let a = l + 5;
+let b = (l % 12) + 3;
+return {q:`${a} - ${b} = ?`,a:String(a-b)};
+}
+
+/* =========================
+   MOTS MÉLANGÉS PLUS DIFFICILES
+========================= */
+if(t===1){
+let words=[
+"PROGRAMME",
+"PUZZLE",
+"LOGIQUE",
+"ALGORITHME",
+"MEMOIRE",
+"LABYRINTHE"
+];
+let w = words[l % words.length];
+return {q:"Décrypte : "+shuffle(w),a:w};
+}
+
+/* =========================
+   SUITES LOGIQUES
+========================= */
+if(t===2){
+let n = l + 2;
+return {
+q:`Suite logique : ${n}, ${n+3}, ${n+6}, ?`,
+a:String(n+9)
+};
+}
+
+/* =========================
+   DEVINETTES
+========================= */
+if(t===3){
+let r=[
+"Je n'ai pas de vie mais je grandis. QUI SUIS-JE ? (réponse courte)",
+"Plus tu m'en enlèves, plus je grandis. ?"
+];
+return {
+q:r[l%r.length],
+a:"TROU"
+};
+}
+
+/* =========================
+   MEMORY SIMPLE (FAUX VISUEL TEXTUEL)
+========================= */
+if(t===4){
+let items=["A","B","C","D","E"];
+let target = items[l%items.length];
+return {
+q:`Memory : retient cette lettre -> ${target} puis répond`,
+a:target
+};
+}
+
+/* =========================
+   CALCUL RAPIDE
+========================= */
+if(t===5){
+let a=l%20+10;
+let b=l%7+2;
+return {q:`${a} x ${b} = ?`,a:String(a*b)};
+}
+
+/* =========================
+   CODE INVERSE
+========================= */
+if(t===6){
+let word="LEVEL";
+return {
+q:"Inverse ce mot : "+word,
+a:word.split("").reverse().join("")
+};
+}
+
+/* =========================
+   LOGIQUE SIMPLE
+========================= */
+if(t===7){
+return {
+q:"Quel nombre vient après 2,4,8,16 ?",
+a:"32"
+};
+}
+
+/* =========================
+   MIX FINAL
+========================= */
+let secret = "KEY";
+return {
+q:"Code secret : "+shuffle(secret),
+a:secret
+};
+
+}
+
+</script>
+<script>
+
+/* =========================
+   MEMORY SYSTEM AMÉLIORÉ
+   (séquence à retenir sur plusieurs niveaux)
+========================= */
+
+let memorySequence =
+JSON.parse(localStorage.getItem("memSeq") || "[]");
+
+function saveMemory(){
+localStorage.setItem("memSeq",JSON.stringify(memorySequence));
+}
+
+function addMemory(l){
+let letters=["A","B","C","D","E","F","G","H"];
+let next = letters[l % letters.length];
+memorySequence.push(next);
+
+if(memorySequence.length > 5){
+memorySequence.shift();
+}
+
+saveMemory();
+return next;
+}
+
+/* =========================
+   NOUVEAU GENERATEUR GLOBAL (override avancé)
+========================= */
+
+function generate(l){
+
+let t = l % 10;
+
+/* =========================
+   CALCULS PIÈGES
+========================= */
+if(t===0){
+let a = l + 7;
+let b = (l % 9) + 4;
+return {q:`(${a} + ${b}) - ${b} = ?`,a:String(a)};
+}
+
+/* =========================
+   MOTS COMPLEXES
+========================= */
+if(t===1){
+let words=[
+"INTELLIGENCE",
+"COMPLEXITE",
+"RECURSIVITE",
+"DEVELOPPEMENT",
+"INFORMATION"
+];
+let w = words[l % words.length];
+return {q:"Déchiffre : "+shuffle(w),a:w};
+}
+
+/* =========================
+   SUITE PIÈGE
+========================= */
+if(t===2){
+let n=l+1;
+return {
+q:`Suite : ${n}, ${n+n}, ${n+n+n}, ?`,
+a:String(n+n+n+n)
+};
+}
+
+/* =========================
+   DEVINETTE
+========================= */
+if(t===3){
+return {
+q:"Je suis invisible mais je fais avancer les choses. ?",
+a:"TEMPS"
+};
+}
+
+/* =========================
+   MEMORY RÉEL (ÉVOLUTIF)
+========================= */
+if(t===4){
+let next = addMemory(l);
+return {
+q:`Memory sequence : ${memorySequence.join("-")} → ajoute la suivante`,
+a:next
+};
+}
+
+/* =========================
+   CALCUL RAPIDE
+========================= */
+if(t===5){
+let a=l%30+5;
+let b=l%8+3;
+return {q:`${a} + ${b} - ${b} = ?`,a:String(a)};
+}
+
+/* =========================
+   CODE INVERSE
+========================= */
+if(t===6){
+let word="PUZZLE";
+return {
+q:"Inverse : "+word,
+a:word.split("").reverse().join("")
+};
+}
+
+/* =========================
+   LOGIQUE
+========================= */
+if(t===7){
+return {
+q:"Quel nombre suit : 1, 1, 2, 3, 5, ?",
+a:"8"
+};
+}
+
+/* =========================
+   PIÈGE VISUEL
+========================= */
+if(t===8){
+return {
+q:"Combien de lettres dans le mot 'ALGORITHME' ?",
+a:"10"
+};
+}
+
+/* =========================
+   FINAL MIX
+========================= */
+return {
+q:"Code : "+shuffle("SYSTEM"),
+a:"SYSTEM"
+};
+
+}
+
+</script>
+<script>
+
+/* =========================
+   GENERATEUR PRINCIPAL ÉTENDU
+========================= */
+
+function generate(l){
+
+let t = l % 12;
+
+/* =========================
+   CALCUL PIÈGE DOUBLE
+========================= */
+if(t===0){
+let a = l + 10;
+let b = l % 5;
+return {
+q:`${a} + ${b} - ${b} = ?`,
+a:String(a)
+};
+}
+
+/* =========================
+   MOTS TRÈS COMPLEXES
+========================= */
+if(t===1){
+let words=[
+"ARCHITECTURE",
+"OPTIMISATION",
+"SIMULATION",
+"TRANSFORMATION",
+"EVOLUTION"
+];
+let w = words[l % words.length];
+return {
+q:"Décode ce mot : "+shuffle(w),
+a:w
+};
+}
+
+/* =========================
+   SUITE LOGIQUE AVANCÉE
+========================= */
+if(t===2){
+let n = l + 2;
+return {
+q:`Suite : ${n}, ${n*2}, ${n*3}, ?`,
+a:String(n*4)
+};
+}
+
+/* =========================
+   DEVINETTE LOGIQUE
+========================= */
+if(t===3){
+return {
+q:"Je peux courir mais je n'ai pas de jambes. ?",
+a:"FLEUVE"
+};
+}
+
+/* =========================
+   MEMORY ÉTENDU
+========================= */
+if(t===4){
+let letters=["A","B","C","D","E","F"];
+let seq = [];
+for(let i=0;i<3;i++){
+seq.push(letters[(l+i)%letters.length]);
+}
+return {
+q:"Retient cette séquence : "+seq.join(" "),
+a:seq[2]
+};
+}
+
+/* =========================
+   LABYRINTHE TEXTUEL
+========================= */
+if(t===5){
+let paths=["GAUCHE","DROITE","HAUT","BAS"];
+let correct = paths[l % paths.length];
+
+return {
+q:`Labyrinthe : choisis le bon chemin (${paths.join("/")})`,
+a:correct
+};
+}
+
+/* =========================
+   CALCUL RAPIDE
+========================= */
+if(t===6){
+let a = l%40+10;
+let b = l%6+2;
+return {
+q:`(${a} x ${b}) / ${b} = ?`,
+a:String(a)
+};
+}
+
+/* =========================
+   CODE INVERSÉ
+========================= */
+if(t===7){
+let word="LOGIQUE";
+return {
+q:"Inverse : "+word,
+a:word.split("").reverse().join("")
+};
+}
+
+/* =========================
+   SUITE FIBO SIMPLE
+========================= */
+if(t===8){
+return {
+q:"Suite : 2,3,5,8,13, ?",
+a:"21"
+};
+}
+
+/* =========================
+   PIÈGE D'OBSERVATION
+========================= */
+if(t===9){
+return {
+q:"Combien de lettres dans 'ÉNIGME' ?",
+a:"6"
+};
+}
+
+/* =========================
+   CODE SECRET
+========================= */
+return {
+q:"Code : "+shuffle("PUZZLE"),
+a:"PUZZLE"
+};
+
+}
+
+</script>
+<script>
+
+/* =========================
+   MÉMOIRE LONG TERME (amélioré)
+========================= */
+
+let longMemory =
+JSON.parse(localStorage.getItem("longMem") || "[]");
+
+function saveLongMemory(){
+localStorage.setItem("longMem",JSON.stringify(longMemory));
+}
+
+function pushMemory(l){
+let pool=["A","B","C","D","E","F","G","H","I"];
+let v = pool[l % pool.length];
+longMemory.push(v);
+
+if(longMemory.length > 7){
+longMemory.shift();
+}
+
+saveLongMemory();
+return v;
+}
+
+/* =========================
+   GENERATEUR 5
+========================= */
+
+function generate(l){
+
+let t = l % 13;
+
+/* =========================
+   MINI BOSS (calcul piège)
+========================= */
+if(t===0){
+let a = l * 2;
+let b = l % 9;
+return {
+q:`(${a} + ${b}) - ${b} + 0 = ?`,
+a:String(a)
+};
+}
+
+/* =========================
+   MOTS TRÈS LONGS
+========================= */
+if(t===1){
+let words=[
+"RECONSTRUCTION",
+"HYPOTHETIQUE",
+"INTERPRETATION",
+"STRUCTURATION",
+"DECOMPOSITION"
+];
+let w = words[l % words.length];
+return {
+q:"Décode (niveau difficile) : "+shuffle(w),
+a:w
+};
+}
+
+/* =========================
+   SUITE MULTI-NIVEAU
+========================= */
+if(t===2){
+let n = l + 3;
+return {
+q:`Suite : ${n}, ${n+2}, ${n+4}, ${n+6}, ?`,
+a:String(n+8)
+};
+}
+
+/* =========================
+   DEVINETTE BOSS
+========================= */
+if(t===3){
+return {
+q:"Je n'ai pas de bouche mais je parle à tout le monde. ?",
+a:"ECHO"
+};
+}
+
+/* =========================
+   MÉMOIRE LONGUE
+========================= */
+if(t===4){
+let v = pushMemory(l);
+return {
+q:"Mémoire : "+longMemory.join("-")+" → prochaine lettre ?",
+a:v
+};
+}
+
+/* =========================
+   LABYRINTHE COMPLEXE
+========================= */
+if(t===5){
+let choices=["GAUCHE","DROITE","HAUT","BAS"];
+let correct = choices[(l*2)%choices.length];
+return {
+q:"Labyrinthe avancé : "+choices.join("/"),
+a:correct
+};
+}
+
+/* =========================
+   CALCUL BOSS
+========================= */
+if(t===6){
+let a = l%50+10;
+let b = l%7+3;
+return {
+q:`(${a} x ${b}) - (${b} x ${b}) + ${b} = ?`,
+a:String(a*b - b*b + b)
+};
+}
+
+/* =========================
+   CODE INVERSÉ
+========================= */
+if(t===7){
+let word="CHALLENGE";
+return {
+q:"Inverse : "+word,
+a:word.split("").reverse().join("")
+};
+}
+
+/* =========================
+   SUITE LOGIQUE AVANCÉE
+========================= */
+if(t===8){
+return {
+q:"Suite : 3, 6, 12, 24, ?",
+a:"48"
+};
+}
+
+/* =========================
+   PIÈGE OBSERVATION
+========================= */
+if(t===9){
+return {
+q:"Combien de lettres dans 'LABYRINTHE' ?",
+a:"10"
+};
+}
+
+/* =========================
+   MINI BOSS FINAL
+========================= */
+if(t===10){
+return {
+q:"Code secret : "+shuffle("BOSS"),
+a:"BOSS"
+};
+}
+
+return {
+q:"Mot caché : "+shuffle("LEVEL"),
+a:"LEVEL"
+};
+
+}
+
+</script>
+<script>
+
+/* =========================
+   MÉMOIRE + STRUCTURE ÉTENDUE
+========================= */
+
+let chainMemory =
+JSON.parse(localStorage.getItem("chainMem") || "[]");
+
+function saveChain(){
+localStorage.setItem("chainMem",JSON.stringify(chainMemory));
+}
+
+function addChain(l){
+let pool=["A","B","C","D","E","F","G","H","I","J"];
+let v = pool[l % pool.length];
+chainMemory.push(v);
+
+if(chainMemory.length > 10){
+chainMemory.shift();
+}
+
+saveChain();
+return v;
+}
+
+/* =========================
+   GENERATEUR 6
+========================= */
+
+function generate(l){
+
+let t = l % 14;
+
+/* =========================
+   CALCUL PIÈGE MULTI-STEP
+========================= */
+if(t===0){
+let a = l + 15;
+let b = l % 6;
+let c = b + 2;
+return {
+q:`(${a} + ${b}) - ${b} + ${c} - ${c} = ?`,
+a:String(a)
+};
+}
+
+/* =========================
+   MOTS TRÈS DURS
+========================= */
+if(t===1){
+let words=[
+"CONSCIOUSNESS",
+"IMPLEMENTATION",
+"EXPERIMENTATION",
+"COMPUTATIONAL",
+"STRUCTURALISM"
+];
+let w = words[l % words.length];
+return {
+q:"Déchiffre niveau expert : "+shuffle(w),
+a:w
+};
+}
+
+/* =========================
+   SUITE COMPLEXE
+========================= */
+if(t===2){
+let n = l + 4;
+return {
+q:`Suite : ${n}, ${n+1}, ${n+3}, ${n+6}, ?`,
+a:String(n+10)
+};
+}
+
+/* =========================
+   DEVINETTE MENTALE
+========================= */
+if(t===3){
+return {
+q:"Je suis partout mais invisible. Plus tu me cherches, moins tu me vois. ?",
+a:"PENSEE"
+};
+}
+
+/* =========================
+   CHAINE MÉMOIRE
+========================= */
+if(t===4){
+let v = addChain(l);
+return {
+q:"Chaîne mémoire : "+chainMemory.join("→")+" prochain ?",
+a:v
+};
+}
+
+/* =========================
+   LABYRINTHE MULTI-CHOIX
+========================= */
+if(t===5){
+let paths=["GAUCHE","DROITE","HAUT","BAS","CENTRE"];
+let correct = paths[(l*3)%paths.length];
+return {
+q:"Labyrinthe mental : "+paths.join(" / "),
+a:correct
+};
+}
+
+/* =========================
+   CALCUL AVANCÉ
+========================= */
+if(t===6){
+let a = l%60+20;
+let b = l%8+2;
+let c = l%3+1;
+return {
+q:`(${a} x ${b}) + ${c} - ${b} = ?`,
+a:String(a*b + c - b)
+};
+}
+
+/* =========================
+   CODE INVERSÉ COMPLEXE
+========================= */
+if(t===7){
+let word="COMPLEXITY";
+return {
+q:"Inverse ce mot : "+word,
+a:word.split("").reverse().join("")
+};
+}
+
+/* =========================
+   SUITE LOGIQUE DURE
+========================= */
+if(t===8){
+return {
+q:"Suite : 1, 4, 9, 16, 25, ?",
+a:"36"
+};
+}
+
+/* =========================
+   PIÈGE D’OBSERVATION
+========================= */
+if(t===9){
+return {
+q:"Combien de lettres dans 'COMPLEXITE' ?",
+a:"10"
+};
+}
+
+/* =========================
+   DOUBLE CODE
+========================= */
+if(t===10){
+return {
+q:"Code A : "+shuffle("ALPHA"),
+a:"ALPHA"
+};
+}
+
+if(t===11){
+return {
+q:"Code B : "+shuffle("OMEGA"),
+a:"OMEGA"
+};
+}
+
+/* =========================
+   FINAL MIX
+========================= */
+return {
+q:"Mot caché : "+shuffle("MIND"),
+a:"MIND"
+};
+
+}
+
+</script>
+<script>
+
+/* =========================
+   MÉMOIRE FUSION (très avancé)
+========================= */
+
+let fusionMemory =
+JSON.parse(localStorage.getItem("fusionMem") || "[]");
+
+function saveFusion(){
+localStorage.setItem("fusionMem",JSON.stringify(fusionMemory));
+}
+
+function addFusion(l){
+let pool=["A","B","C","D","E","F","G","H","I","J","K"];
+let v = pool[l % pool.length];
+fusionMemory.push(v);
+
+if(fusionMemory.length > 12){
+fusionMemory.shift();
+}
+
+saveFusion();
+return v;
+}
+
+/* =========================
+   GENERATEUR 7
+========================= */
+
+function generate(l){
+
+let t = l % 15;
+
+/* =========================
+   BOSS CALCUL 2 ÉTAPES
+========================= */
+if(t===0){
+let a = l + 20;
+let b = l % 10;
+return {
+q:`Étape 1: ${a}+${b}=? puis soustrais ${b} → résultat final ?`,
+a:String(a)
+};
+}
+
+/* =========================
+   MOTS ULTRA COMPLEXES
+========================= */
+if(t===1){
+let words=[
+"DECONSTRUCTION",
+"TRANSFORMATIONNEL",
+"INTEROPERABILITE",
+"INDETERMINISME",
+"PHENOMENOLOGIE"
+];
+let w = words[l % words.length];
+return {
+q:"Décode expert ++ : "+shuffle(w),
+a:w
+};
+}
+
+/* =========================
+   SUITE TRÈS AVANCÉE
+========================= */
+if(t===2){
+let n = l + 5;
+return {
+q:`Suite : ${n}, ${n+2}, ${n+5}, ${n+9}, ?`,
+a:String(n+14)
+};
+}
+
+/* =========================
+   DEVINETTE BOSS
+========================= */
+if(t===3){
+return {
+q:"Plus tu en prends, plus tu en laisses derrière toi. ?",
+a:"PAS"
+};
+}
+
+/* =========================
+   MÉMOIRE FUSION
+========================= */
+if(t===4){
+let v = addFusion(l);
+return {
+q:"Mémoire fusion : "+fusionMemory.join("→")+" prochain ?",
+a:v
+};
+}
+
+/* =========================
+   LABYRINTHE IA
+========================= */
+if(t===5){
+let paths=["GAUCHE","DROITE","HAUT","BAS","CENTRE","RETOUR"];
+let correct = paths[(l*5)%paths.length];
+return {
+q:"Labyrinthe IA : "+paths.join(" / "),
+a:correct
+};
+}
+
+/* =========================
+   CALCUL BOSS FINAL
+========================= */
+if(t===6){
+let a = l%80+30;
+let b = l%9+3;
+let c = l%4+2;
+return {
+q:`(${a} x ${b}) - (${c} x ${b}) + ${c} = ?`,
+a:String(a*b - c*b + c)
+};
+}
+
+/* =========================
+   CODE INVERSÉ BOSS
+========================= */
+if(t===7){
+let word="INTELLIGENCE";
+return {
+q:"Inverse : "+word,
+a:word.split("").reverse().join("")
+};
+}
+
+/* =========================
+   SUITE COMPLEXE
+========================= */
+if(t===8){
+return {
+q:"Suite : 2, 6, 12, 20, 30, ?",
+a:"42"
+};
+}
+
+/* =========================
+   PIÈGE MENTAL
+========================= */
+if(t===9){
+return {
+q:"Combien de lettres dans 'PHENOMENOLOGIE' ?",
+a:"15"
+};
+}
+
+/* =========================
+   DOUBLE ÉTAPE
+========================= */
+if(t===10){
+return {
+q:"Code 1 : "+shuffle("DELTA"),
+a:"DELTA"
+};
+}
+
+if(t===11){
+return {
+q:"Code 2 : "+shuffle("SIGMA"),
+a:"SIGMA"
+};
+}
+
+/* =========================
+   MÉGA MIX
+========================= */
+return {
+q:"Mot caché : "+shuffle("BRAIN"),
+a:"BRAIN"
+};
+
+}
+
+</script>
+<script>
+
+/* =========================
+   MÉMOIRE ULTRA FUSION
+========================= */
+
+let ultraMemory =
+JSON.parse(localStorage.getItem("ultraMem") || "[]");
+
+function saveUltra(){
+localStorage.setItem("ultraMem",JSON.stringify(ultraMemory));
+}
+
+function addUltra(l){
+let pool=["A","B","C","D","E","F","G","H","I","J","K","L"];
+let v = pool[l % pool.length];
+ultraMemory.push(v);
+
+if(ultraMemory.length > 15){
+ultraMemory.shift();
+}
+
+saveUltra();
+return v;
+}
+
+/* =========================
+   GENERATEUR 8
+========================= */
+
+function generate(l){
+
+let t = l % 16;
+
+/* =========================
+   BOSS MULTI-ÉTAPES
+========================= */
+if(t===0){
+let a = l + 25;
+let b = l % 12;
+let c = b + 3;
+return {
+q:`Étape 1: ${a}+${b}=? puis Étape 2: résultat - ${c} = ?`,
+a:String(a - c)
+};
+}
+
+/* =========================
+   MOTS ULTRA HARD
+========================= */
+if(t===1){
+let words=[
+"INDESTRUCTIBILITE",
+"TRANSFORMATIONNELLE",
+"INTERDEPENDANCE",
+"CONCEPTUALISATION",
+"DETERMINISME"
+];
+let w = words[l % words.length];
+return {
+q:"Ultra décryptage : "+shuffle(w),
+a:w
+};
+}
+
+/* =========================
+   SUITE MASTER
+========================= */
+if(t===2){
+let n = l + 6;
+return {
+q:`Suite : ${n}, ${n+3}, ${n+7}, ${n+12}, ?`,
+a:String(n+18)
+};
+}
+
+/* =========================
+   DEVINETTE IA
+========================= */
+if(t===3){
+return {
+q:"Je peux exister sans être vu, mais disparaît quand on me comprend. ?",
+a:"MYSTERE"
+};
+}
+
+/* =========================
+   MÉMOIRE ULTRA
+========================= */
+if(t===4){
+let v = addUltra(l);
+return {
+q:"Mémoire ultra : "+ultraMemory.join("→")+" prochain ?",
+a:v
+};
+}
+
+/* =========================
+   LABYRINTHE IMPOSSIBLE
+========================= */
+if(t===5){
+let paths=["GAUCHE","DROITE","HAUT","BAS","CENTRE","RETOUR","SAUT"];
+let correct = paths[(l*7)%paths.length];
+return {
+q:"Labyrinthe impossible : "+paths.join(" / "),
+a:correct
+};
+}
+
+/* =========================
+   CALCUL ULTRA COMPLEXE
+========================= */
+if(t===6){
+let a = l%100+40;
+let b = l%11+2;
+let c = l%5+1;
+return {
+q:`(${a} x ${b}) + (${c} x ${a}) - ${b} = ?`,
+a:String(a*b + c*a - b)
+};
+}
+
+/* =========================
+   CODE INVERSÉ MASTER
+========================= */
+if(t===7){
+let word="REVOLUTION";
+return {
+q:"Inverse : "+word,
+a:word.split("").reverse().join("")
+};
+}
+
+/* =========================
+   SUITE EXPLOSIVE
+========================= */
+if(t===8){
+return {
+q:"Suite : 5, 11, 19, 29, 41, ?",
+a:"55"
+};
+}
+
+/* =========================
+   PIÈGE CERVEAU
+========================= */
+if(t===9){
+return {
+q:"Combien de lettres dans 'DETERMINISME' ?",
+a:"13"
+};
+}
+
+/* =========================
+   DOUBLE BOSS
+========================= */
+if(t===10){
+return {
+q:"Code A : "+shuffle("OMEGA"),
+a:"OMEGA"
+};
+}
+
+if(t===11){
+return {
+q:"Code B : "+shuffle("ALPHA"),
+a:"ALPHA"
+};
+}
+
+/* =========================
+   FINAL MIX
+========================= */
+return {
+q:"Mot caché : "+shuffle("ULTRA"),
+a:"ULTRA"
+};
+
+}
+
+</script>
+<script>
+
+/* =========================
+   MÉMOIRE FINAL STACK
+========================= */
+
+let finalMemory =
+JSON.parse(localStorage.getItem("finalMem") || "[]");
+
+function saveFinal(){
+localStorage.setItem("finalMem",JSON.stringify(finalMemory));
+}
+
+function addFinal(l){
+let pool=["A","B","C","D","E","F","G","H","I","J","K","L","M"];
+let v = pool[l % pool.length];
+finalMemory.push(v);
+
+if(finalMemory.length > 18){
+finalMemory.shift();
+}
+
+saveFinal();
+return v;
+}
+
+/* =========================
+   GENERATEUR 9
+========================= */
+
+function generate(l){
+
+let t = l % 18;
+
+/* =========================
+   BOSS ULTIME CALCUL
+========================= */
+if(t===0){
+let a = l + 30;
+let b = l % 15;
+let c = b + 5;
+return {
+q:`Étape 1: (${a}+${b}) puis Étape 2: résultat - ${c} + ${b} = ?`,
+a:String(a)
+};
+}
+
+/* =========================
+   MOTS ULTRA HARD ULTIMATE
+========================= */
+if(t===1){
+let words=[
+"SUPERPOSITION",
+"INTERCONNEXION",
+"INCOMPREHENSION",
+"EXPERIMENTATION",
+"RESTRUCTURATION"
+];
+let w = words[l % words.length];
+return {
+q:"Décryptage ultime : "+shuffle(w),
+a:w
+};
+}
+
+/* =========================
+   SUITE MASTER FINAL
+========================= */
+if(t===2){
+let n = l + 7;
+return {
+q:`Suite : ${n}, ${n+4}, ${n+9}, ${n+15}, ?`,
+a:String(n+22)
+};
+}
+
+/* =========================
+   DEVINETTE FINAL BOSS
+========================= */
+if(t===3){
+return {
+q:"Je peux être cassé sans être touché. ?",
+a:"PROMESSE"
+};
+}
+
+/* =========================
+   MÉMOIRE FINAL STACK
+========================= */
+if(t===4){
+let v = addFinal(l);
+return {
+q:"Mémoire finale : "+finalMemory.join("→")+" prochain ?",
+a:v
+};
+}
+
+/* =========================
+   LABYRINTHE FINAL
+========================= */
+if(t===5){
+let paths=["GAUCHE","DROITE","HAUT","BAS","CENTRE","RETOUR","SAUT","SPIRALE"];
+let correct = paths[(l*11)%paths.length];
+return {
+q:"Labyrinthe final : "+paths.join(" / "),
+a:correct
+};
+}
+
+/* =========================
+   CALCUL FINAL COMPLEXE
+========================= */
+if(t===6){
+let a = l%120+50;
+let b = l%13+3;
+let c = l%6+2;
+return {
+q:`(${a} x ${b}) - (${c} x ${b}) + (${a} / 2) = ?`,
+a:String(a*b - c*b + a/2)
+};
+}
+
+/* =========================
+   CODE INVERSÉ FINAL
+========================= */
+if(t===7){
+let word="ABSOLUTE";
+return {
+q:"Inverse : "+word,
+a:word.split("").reverse().join("")
+};
+}
+
+/* =========================
+   SUITE FINAL BRAIN
+========================= */
+if(t===8){
+return {
+q:"Suite : 1, 3, 6, 10, 15, 21, ?",
+a:"28"
+};
+}
+
+/* =========================
+   PIÈGE CERVEAU FINAL
+========================= */
+if(t===9){
+return {
+q:"Combien de lettres dans 'SUPERPOSITION' ?",
+a:"14"
+};
+}
+
+/* =========================
+   DOUBLE CODE FINAL
+========================= */
+if(t===10){
+return {
+q:"Code 1 : "+shuffle("FINAL"),
+a:"FINAL"
+};
+}
+
+if(t===11){
+return {
+q:"Code 2 : "+shuffle("BRAIN"),
+a:"BRAIN"
+};
+}
+
+/* =========================
+   ULTRA BOSS PRE 1000
+========================= */
+if(t===12){
+return {
+q:"Dernière clé : "+shuffle("PORTAL"),
+a:"PORTAL"
+};
+}
+
+/* =========================
+   PRE WINNER
+========================= */
+return {
+q:"Mot final : "+shuffle("ASCEND"),
+a:"ASCEND"
+};
+
+}
+
+</script>
+<script>
+
+/* =========================
+   FINAL GAME ENGINE UPDATE
+========================= */
+
+function loadLevel(){
+let lvl = parseInt(localStorage.getItem("lvl") || "1");
+
+if(lvl >= 1000){
+
+document.getElementById("level").innerText =
+"NIVEAU 1000";
+
+document.getElementById("question").innerText =
+"";
+
+document.getElementById("answer").style.display="none";
+document.querySelector("button").style.display="none";
+
+document.getElementById("msg").innerText="";
+
+document.getElementById("win").style.display="block";
+
+document.getElementById("win").innerHTML =
+"👑 WINNER 👑<br><br>Tu as terminé les 1000 niveaux";
+
+return;
+}
+
+/* centaine message */
+if(lvl % 100 === 0 && lvl !== 0){
+alert((lvl/100)+"ème centaine accomplie 🎉");
+}
+
+let data = generate(lvl);
+
+document.getElementById("level").innerText =
+"NIVEAU " + lvl;
+
+document.getElementById("question").innerText =
+data.q;
+
+window.currentAnswer = data.a;
+
+document.getElementById("answer").value="";
+}
+
+/* =========================
+   CHECK FINAL
+========================= */
+
+function check(){
+
+let val =
+document.getElementById("answer").value.trim().toUpperCase();
+
+if(val === window.currentAnswer.toUpperCase()){
+
+let lvl = parseInt(localStorage.getItem("lvl") || "1");
+lvl++;
+localStorage.setItem("lvl",lvl);
+
+loadLevel();
+
+}else{
+alert("FAUX !");
+}
+
+}
+
+/* =========================
+   ANTI RESET F5 (renforcé)
+========================= */
+
+window.addEventListener("load",()=>{
+loadLevel();
+});
+
+window.addEventListener("beforeunload",()=>{
+let lvl = localStorage.getItem("lvl");
+localStorage.setItem("lvl",lvl);
+});
+
+</script>
+
+</body>
+</html>
